@@ -145,7 +145,7 @@
   .npc-card[hidden] { display: none; }
   .hits.single {
     grid-template-columns: minmax(0, 1fr);
-    max-width: 300px;
+    max-width: 360px;
   }
   .npc-head {
     display: flex;
@@ -232,7 +232,7 @@
     min-height: 94px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    justify-content: flex-start;
   }
   .hit-label { font-size: 0.8rem; color: var(--muted); }
   .hit-val { font-size: 2.15rem; font-weight: 700; line-height: 1.1; margin: 4px 0; }
@@ -240,6 +240,34 @@
   .hit-val.magic { color: var(--magic); }
   .hit-val.ranged { color: var(--ranged); }
   .hit-sub { font-size: 0.78rem; color: var(--muted); }
+  .shield-rows {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .shield-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .shield-row span { min-width: 0; }
+  .shield-row strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.92rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  @media (max-width: 640px) {
+    .hits { grid-template-columns: minmax(0, 1fr); }
+    .hits.single { max-width: none; }
+  }
   .note {
     background: var(--subpanel);
     border: 1px solid var(--border);
@@ -263,7 +291,7 @@
   <header>
     <div>
       <h1>Chambers of Xeric Max Hit Calculator</h1>
-      <p class="sub">Floored max hit output for Skeletal Mystic, Lizardman Shaman, Deathly Ranger, and Deathly Mage. Updates live on any valid integer input.</p>
+      <p class="sub">Floored max hit output for Skeletal Mystic, Lizardman Shaman, Deathly Ranger, and Deathly Mage, with automatic Rondache and Elysian Spirit Shield values. Updates live on any valid integer input.</p>
     </div>
     <button class="reset" id="resetBtn" type="button">Reset Defaults</button>
   </header>
@@ -341,11 +369,21 @@
           <div class="hit-label">Melee Max Hit</div>
           <div class="hit-val melee" id="mMeleeOut">-</div>
           <div class="hit-sub" id="mMeleeSub">Melee Strength +50</div>
+          <div class="shield-rows">
+            <div class="shield-row"><span>Rondache Max Hit</span><strong id="mMeleeRondache">-</strong></div>
+            <div class="shield-row"><span>Ely Reduce Max Hit</span><strong id="mMeleeEly">-</strong></div>
+            <div class="shield-row"><span>Average Max Hit</span><strong id="mMeleeAvg">-</strong></div>
+          </div>
         </div>
         <div class="hit-box">
           <div class="hit-label">Magic Max Hit</div>
           <div class="hit-val magic" id="mMagicOut">-</div>
           <div class="hit-sub" id="mMagicSub">Magic Strength +38</div>
+          <div class="shield-rows">
+            <div class="shield-row"><span>Rondache Max Hit</span><strong id="mMagicRondache">-</strong></div>
+            <div class="shield-row"><span>Ely Reduce Max Hit</span><strong id="mMagicEly">-</strong></div>
+            <div class="shield-row"><span>Average Max Hit</span><strong id="mMagicAvg">-</strong></div>
+          </div>
         </div>
       </div>
 
@@ -371,11 +409,21 @@
           <div class="hit-label">Melee Max Hit</div>
           <div class="hit-val melee" id="sMeleeOut">-</div>
           <div class="hit-sub" id="sMeleeSub">Melee Strength +52</div>
+          <div class="shield-rows">
+            <div class="shield-row"><span>Rondache Max Hit</span><strong id="sMeleeRondache">-</strong></div>
+            <div class="shield-row"><span>Ely Reduce Max Hit</span><strong id="sMeleeEly">-</strong></div>
+            <div class="shield-row"><span>Average Max Hit</span><strong id="sMeleeAvg">-</strong></div>
+          </div>
         </div>
         <div class="hit-box">
           <div class="hit-label">Ranged Max Hit</div>
           <div class="hit-val ranged" id="sRangedOut">-</div>
           <div class="hit-sub" id="sRangedSub">Ranged Strength +49</div>
+          <div class="shield-rows">
+            <div class="shield-row"><span>Rondache Max Hit</span><strong id="sRangedRondache">-</strong></div>
+            <div class="shield-row"><span>Ely Reduce Max Hit</span><strong id="sRangedEly">-</strong></div>
+            <div class="shield-row"><span>Average Max Hit</span><strong id="sRangedAvg">-</strong></div>
+          </div>
         </div>
       </div>
 
@@ -401,6 +449,11 @@
           <div class="hit-label">Ranged Max Hit</div>
           <div class="hit-val ranged" id="rRangedOut">-</div>
           <div class="hit-sub" id="rRangedSub">Ranged Strength +70</div>
+          <div class="shield-rows">
+            <div class="shield-row"><span>Rondache Max Hit</span><strong id="rRangedRondache">-</strong></div>
+            <div class="shield-row"><span>Ely Reduce Max Hit</span><strong id="rRangedEly">-</strong></div>
+            <div class="shield-row"><span>Average Max Hit</span><strong id="rRangedAvg">-</strong></div>
+          </div>
         </div>
       </div>
 
@@ -426,6 +479,11 @@
           <div class="hit-label">Magic Max Hit</div>
           <div class="hit-val magic" id="dMagicOut">-</div>
           <div class="hit-sub" id="dMagicSub">Magic Strength +0</div>
+          <div class="shield-rows">
+            <div class="shield-row"><span>Rondache Max Hit</span><strong id="dMagicRondache">-</strong></div>
+            <div class="shield-row"><span>Ely Reduce Max Hit</span><strong id="dMagicEly">-</strong></div>
+            <div class="shield-row"><span>Average Max Hit</span><strong id="dMagicAvg">-</strong></div>
+          </div>
         </div>
       </div>
 
@@ -477,6 +535,30 @@
     return Math.floor(npcMaxHitRaw(stat, bonus));
   }
 
+  // Rondache reduces 2 after the floored max hit, clamped at 0.
+  function rondacheMaxHit(maxHit) {
+    return Math.max(0, maxHit - 2);
+  }
+
+  // Elysian: 70% chance to reduce damage by 25%, remaining damage floored.
+  // Equivalent to reducing at least 1 whenever the incoming hit is > 0.
+  function elyReduceMaxHit(maxHit) {
+    return maxHit > 0 ? Math.floor(maxHit * 0.75) : 0;
+  }
+
+  function averageElyMaxHit(maxHit) {
+    if (maxHit === 0) return "0";
+    const elyReduced = elyReduceMaxHit(maxHit);
+    return (0.7 * elyReduced + 0.3 * maxHit).toFixed(2);
+  }
+
+  function setAttackOutputs(baseId, maxHit) {
+    el(baseId).textContent = maxHit;
+    el(baseId.replace(/Out$/, "Rondache")).textContent = rondacheMaxHit(maxHit);
+    el(baseId.replace(/Out$/, "Ely")).textContent = elyReduceMaxHit(maxHit);
+    el(baseId.replace(/Out$/, "Avg")).textContent = averageElyMaxHit(maxHit);
+  }
+
   function render() {
     const { h, p } = state;
     const cmPct = el("cmToggle").checked ? 50 : 0;
@@ -489,8 +571,8 @@
     const m = calcScaledStat(MYSTIC.v, h, p, cmPct);
     el("raidModOut").textContent = `${m.modifier.toFixed(2)}×`;
     el("mStatOut").textContent = m.stat;
-    el("mMeleeOut").textContent = Math.floor(npcMaxHitRaw(m.stat, MYSTIC.bMelee) * meleeMult);
-    el("mMagicOut").textContent = Math.floor(npcMaxHitRaw(m.stat, MYSTIC.bMagic) * mageMult);
+    setAttackOutputs("mMeleeOut", Math.floor(npcMaxHitRaw(m.stat, MYSTIC.bMelee) * meleeMult));
+    setAttackOutputs("mMagicOut", Math.floor(npcMaxHitRaw(m.stat, MYSTIC.bMagic) * mageMult));
     el("mMeleeSub").textContent = sotd ? "Melee Strength +50 · -50% SotD" : "Melee Strength +50";
     el("mMagicSub").textContent = protMage ? "Magic Strength +38 · -50% Prot Magic" : "Magic Strength +38";
 
@@ -498,19 +580,19 @@
     const sMeleeBase = npcMaxHit(s.stat, SHAMAN.bMelee);
     const sMeleeFinal = Math.floor(sMeleeBase * ((100 + SHAMAN.whipPct) / 100) * meleeMult);
     el("sStatOut").textContent = s.stat;
-    el("sMeleeOut").textContent = sMeleeFinal;
-    el("sRangedOut").textContent = protRange ? 0 : npcMaxHit(s.stat, SHAMAN.bRanged);
+    setAttackOutputs("sMeleeOut", sMeleeFinal);
+    setAttackOutputs("sRangedOut", protRange ? 0 : npcMaxHit(s.stat, SHAMAN.bRanged));
     el("sMeleeSub").textContent = sotd ? "Melee Strength +52 · -50% SotD" : "Melee Strength +52";
     el("sRangedSub").textContent = protRange ? "Ranged Strength +49 · Prot Ranged" : "Ranged Strength +49";
 
     const r = calcScaledStat(RANGER.v, h, p, cmPct);
     el("rStatOut").textContent = r.stat;
-    el("rRangedOut").textContent = Math.floor(npcMaxHitRaw(r.stat, RANGER.bRanged) * (protRange ? 0.5 : 1));
+    setAttackOutputs("rRangedOut", Math.floor(npcMaxHitRaw(r.stat, RANGER.bRanged) * (protRange ? 0.5 : 1)));
     el("rRangedSub").textContent = protRange ? "Ranged Strength +70 · -50% Prot Ranged" : "Ranged Strength +70";
 
     const d = calcScaledStat(MAGE.v, h, p, cmPct);
     el("dStatOut").textContent = d.stat;
-    el("dMagicOut").textContent = Math.floor(npcMaxHitRaw(d.stat, MAGE.bMagic) * (protMage ? 0.5 : 1));
+    setAttackOutputs("dMagicOut", Math.floor(npcMaxHitRaw(d.stat, MAGE.bMagic) * (protMage ? 0.5 : 1)));
     el("dMagicSub").textContent = protMage ? "Magic Strength +0 · -50% Prot Magic" : "Magic Strength +0";
   }
 
