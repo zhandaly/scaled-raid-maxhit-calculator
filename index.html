@@ -38,7 +38,13 @@
   }
   header > div { flex: 1 1 320px; min-width: 0; }
   h1 { margin: 0; font-size: 1.45rem; }
-  .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
+  .sub {
+    margin: 8px 0 0;
+    max-width: 68rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+  }
   button.reset {
     background: var(--panel);
     color: var(--text);
@@ -232,6 +238,36 @@
   }
   .toggle-box input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; margin: 0; flex-shrink: 0; }
   .toggle-box span { font-size: 0.9rem; color: var(--text); font-weight: 500; line-height: 1.25; }
+  .toggle-box.auto-off-fx {
+    animation:
+      auto-off-glow 600ms ease-out,
+      auto-off-nudge 300ms ease-in-out;
+  }
+  @keyframes auto-off-glow {
+    0% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 0 14px rgba(240, 180, 41, 0.55);
+    }
+    55% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(240, 180, 41, 0.45), 0 0 18px rgba(240, 180, 41, 0.4);
+    }
+    100% {
+      border-color: var(--border);
+      box-shadow: none;
+    }
+  }
+  @keyframes auto-off-nudge {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    50% { transform: translateX(3px); }
+    75% { transform: translateX(-2px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .toggle-box.auto-off-fx {
+      animation: auto-off-glow 600ms ease-out;
+    }
+  }
   .hits {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -291,6 +327,7 @@
     .toggle-row.modifiers,
     .toggle-row.prayers { grid-template-columns: minmax(0, 1fr); }
     .tab-btn { white-space: normal; }
+    .sub { font-size: 0.9rem; line-height: 1.5; }
   }
   .note {
     background: var(--subpanel);
@@ -316,7 +353,7 @@
   <header>
     <div>
       <h1>Chambers of Xeric Max Hit Calculator</h1>
-      <p class="sub">Floored max hit output for Skeletal Mystic, Lizardman Shaman, Deathly Ranger, Deathly Mage, and Great Olm, with automatic Rondache and Elysian Spirit Shield values. Optional Dinh's Bulwark applies Block style's 20% PvM reduction before flooring. Updates live on any valid integer input.</p>
+      <p class="sub">Calculate floored max hits for scaled Chambers of Xeric rooms (Skeletal Mystic, Lizardman Shaman, Deathly Ranger, Deathly Mage) alongside raw Great Olm hits across scales 1–100. Toggle Challenge Mode, protection prayers, Staff of the Dead (-50% melee), or Dinh's Bulwark (-20% Block) to see live updates with automatic Rondache and Elysian values.</p>
     </div>
     <button class="reset" id="resetBtn" type="button">Reset Defaults</button>
   </header>
@@ -767,13 +804,72 @@
     render();
   });
 
+  const autoOffTimers = new WeakMap();
+
+  function pulseAutoDisable(toggleId) {
+    const box = el(toggleId).closest(".toggle-box");
+    if (!box) return;
+
+    const prev = autoOffTimers.get(box);
+    if (prev) {
+      window.clearTimeout(prev.timeoutId);
+      box.removeEventListener("animationend", prev.onEnd);
+    }
+
+    box.classList.remove("auto-off-fx");
+    void box.offsetWidth;
+    box.classList.add("auto-off-fx");
+
+    const cleanup = () => {
+      box.classList.remove("auto-off-fx");
+      box.removeEventListener("animationend", onEnd);
+      const state = autoOffTimers.get(box);
+      if (state) window.clearTimeout(state.timeoutId);
+      autoOffTimers.delete(box);
+    };
+
+    const onEnd = (event) => {
+      if (event.target !== box) return;
+      if (event.animationName && event.animationName !== "auto-off-glow") return;
+      cleanup();
+    };
+
+    const timeoutId = window.setTimeout(cleanup, 700);
+    autoOffTimers.set(box, { timeoutId, onEnd });
+    box.addEventListener("animationend", onEnd);
+  }
+
+  function clearAutoDisableFx(toggleId) {
+    const box = el(toggleId).closest(".toggle-box");
+    if (!box) return;
+    const prev = autoOffTimers.get(box);
+    if (prev) {
+      window.clearTimeout(prev.timeoutId);
+      box.removeEventListener("animationend", prev.onEnd);
+      autoOffTimers.delete(box);
+    }
+    box.classList.remove("auto-off-fx");
+  }
+
   el("sotdToggle").addEventListener("change", () => {
-    if (el("sotdToggle").checked) el("dinhsToggle").checked = false;
+    if (el("sotdToggle").checked) {
+      clearAutoDisableFx("sotdToggle");
+      if (el("dinhsToggle").checked) {
+        el("dinhsToggle").checked = false;
+        pulseAutoDisable("dinhsToggle");
+      }
+    }
     render();
   });
 
   el("dinhsToggle").addEventListener("change", () => {
-    if (el("dinhsToggle").checked) el("sotdToggle").checked = false;
+    if (el("dinhsToggle").checked) {
+      clearAutoDisableFx("dinhsToggle");
+      if (el("sotdToggle").checked) {
+        el("sotdToggle").checked = false;
+        pulseAutoDisable("sotdToggle");
+      }
+    }
     render();
   });
 
@@ -792,6 +888,8 @@
     el("dinhsToggle").checked = false;
     el("protMageToggle").checked = false;
     el("protRangeToggle").checked = false;
+    clearAutoDisableFx("sotdToggle");
+    clearAutoDisableFx("dinhsToggle");
     el("dinhsNote").hidden = true;
     el("sharedErr").textContent = "";
     render();
