@@ -10,7 +10,7 @@ A standalone calculator for floored max hits on common scaled Chambers of Xeric 
 
 Enter the highest party Hitpoints level and party size to apply raid scaling. Optional toggles cover Challenge Mode, Staff of the Dead Special, Dinh's Bulwark, Protect from Magic, and Protect from Ranged.
 
-**Great Olm** uses Party Size as raid Scale (1–100) and looks up verified Normal, Enrage, and Head max hits from the supplied chart. Highest Party HP, Challenge Mode, Staff of the Dead, Protect from Magic, and Protect from Ranged do not change those chart values. Dinh's Bulwark still multiplies each Olm hit by `0.8` before flooring.
+**Great Olm** uses Party Size as raid Scale (1–100) and looks up verified Normal, Enrage, and Head max hits from the supplied chart. Highest Party HP, Challenge Mode, and Staff of the Dead do not change those chart values. Olm Magic and Ranged basic attacks deal the same damage. Matching Protection Prayer, Protect from Magic, or Protect from Ranged applies 25% prayer penetration (`× 0.25`) before flooring. Dinh's Bulwark still multiplies each Olm hit by `0.8` before flooring. When both are on, the calculator uses `floor(chartHit × 0.25 × 0.8)`.
 
 **Dinh's Bulwark** (Block style) reduces incoming PvM damage by 20%. For every monster and attack, the calculator multiplies the pre-floor hit by `0.8`, then floors. Protection prayers that already reduce damage stack multiplicatively with that `0.8`. Dinh's Bulwark is a two-handed shield, so the Staff of the Dead toggle is mutually exclusive with it, and Rondache / Elysian outputs show `—` while Dinh's is on. Justiciar is not modeled. The 8-tick delay after switching to Block is not simulated; the calculator shows the reduction after that delay.
 

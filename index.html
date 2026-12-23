@@ -332,11 +332,11 @@
         <input id="dinhsToggle" type="checkbox">
         <span>Dinh's Bulwark (Block, -20%)</span>
       </label>
-      <label class="toggle-box" for="protMageToggle">
+      <label class="toggle-box" for="protMageToggle" title="Protect from Magic. On Great Olm this is the matching prayer for Magic autos: 25% penetration (×0.25) before flooring.">
         <input id="protMageToggle" type="checkbox">
         <span>Protect from Magic</span>
       </label>
-      <label class="toggle-box" for="protRangeToggle">
+      <label class="toggle-box" for="protRangeToggle" title="Protect from Ranged. On Great Olm this is the matching prayer for Ranged autos: 25% penetration (×0.25) before flooring.">
         <input id="protRangeToggle" type="checkbox">
         <span>Protect from Ranged</span>
       </label>
@@ -523,6 +523,13 @@
         </div>
       </div>
 
+      <div class="toggle-row">
+        <label class="toggle-box" for="olmPrayToggle" title="Great Olm Magic and Ranged basic attacks deal the same damage. Enable the matching protection prayer to apply 25% prayer penetration (×0.25, 75% reduction) before flooring.">
+          <input id="olmPrayToggle" type="checkbox">
+          <span>Matching Protection Prayer (25% penetration)</span>
+        </label>
+      </div>
+
       <div class="hits triple">
         <div class="hit-box">
           <div class="hit-label">Normal Max Hit</div>
@@ -557,7 +564,7 @@
       </div>
 
       <div class="note">
-        <strong>Details:</strong> Max hits come from the verified Great Olm chart for Scale 1–100. Scale uses Party Size. Highest Party HP, Challenge Mode, Staff of the Dead, Protect from Magic, and Protect from Ranged do not change these chart values. Dinh's Bulwark still applies ×0.8 before flooring.
+        <strong>Details:</strong> Max hits come from the verified Great Olm chart for Scale 1–100. Scale uses Party Size. Highest Party HP, Challenge Mode, and Staff of the Dead do not change these chart values. Olm Magic and Ranged basic attacks deal the same damage. Matching Protection Prayer, Protect from Magic, or Protect from Ranged applies 25% prayer penetration (×0.25, 75% reduction) before flooring. Dinh's Bulwark still applies ×0.8 before flooring, and both multipliers stack before flooring.
       </div>
     </div>
   </div>
@@ -711,13 +718,15 @@
     el("dMagicSub").textContent = withDinhsLabel(protMage ? "Magic Strength +0 · -50% Prot Magic" : "Magic Strength +0", dinhs);
 
     const olm = OLM_MAX_HITS[p];
+    const olmPray = el("olmPrayToggle").checked || protMage || protRange;
+    const olmPrayMult = olmPray ? 0.25 : 1;
     el("oScaleOut").textContent = p;
-    setAttackOutputs("oNormalOut", Math.floor(olm[0] * dinhsMult), dinhs);
-    setAttackOutputs("oEnrageOut", Math.floor(olm[1] * dinhsMult), dinhs);
-    setAttackOutputs("oHeadOut", Math.floor(olm[2] * dinhsMult), dinhs);
-    el("oNormalSub").textContent = withDinhsLabel("Verified chart · Normal", dinhs);
-    el("oEnrageSub").textContent = withDinhsLabel("Verified chart · Enrage", dinhs);
-    el("oHeadSub").textContent = withDinhsLabel("Verified chart · Head", dinhs);
+    setAttackOutputs("oNormalOut", Math.floor(olm[0] * olmPrayMult * dinhsMult), dinhs);
+    setAttackOutputs("oEnrageOut", Math.floor(olm[1] * olmPrayMult * dinhsMult), dinhs);
+    setAttackOutputs("oHeadOut", Math.floor(olm[2] * olmPrayMult * dinhsMult), dinhs);
+    el("oNormalSub").textContent = withDinhsLabel(olmPray ? "Verified chart · Normal · -75% Prot Prayer" : "Verified chart · Normal", dinhs);
+    el("oEnrageSub").textContent = withDinhsLabel(olmPray ? "Verified chart · Enrage · -75% Prot Prayer" : "Verified chart · Enrage", dinhs);
+    el("oHeadSub").textContent = withDinhsLabel(olmPray ? "Verified chart · Head · -75% Prot Prayer" : "Verified chart · Head", dinhs);
   }
 
   // Monster tabs: show one monster card at a time
@@ -781,7 +790,7 @@
     render();
   });
 
-  ["protMageToggle", "protRangeToggle"].forEach((id) => {
+  ["protMageToggle", "protRangeToggle", "olmPrayToggle"].forEach((id) => {
     el(id).addEventListener("change", () => render());
   });
 
@@ -796,6 +805,7 @@
     el("dinhsToggle").checked = false;
     el("protMageToggle").checked = false;
     el("protRangeToggle").checked = false;
+    el("olmPrayToggle").checked = false;
     el("dinhsNote").hidden = true;
     el("sharedErr").textContent = "";
     render();
