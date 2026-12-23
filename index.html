@@ -361,7 +361,7 @@
   <div class="card">
     <div class="card-top">
       <h2>Raid Scaling Variables</h2>
-      <div class="mod-pill">Final Raid Modifier: <strong id="raidModOut">1.00×</strong></div>
+      <div class="mod-pill">Final Raid Modifier: <strong id="raidModOut">1.50×</strong></div>
     </div>
     <div class="shared-grid">
       <label>
@@ -370,7 +370,7 @@
       </label>
       <label>
         <span class="lbl">Party Size / Olm Scale (1–100)</span>
-        <input id="p" type="text" inputmode="numeric" value="1">
+        <input id="p" type="text" inputmode="numeric" value="23">
       </label>
     </div>
     <div class="toggle-groups">
@@ -390,11 +390,11 @@
       </div>
       <div class="toggle-row prayers">
         <label class="toggle-box" for="protMageToggle">
-          <input id="protMageToggle" type="checkbox">
+          <input id="protMageToggle" type="checkbox" checked>
           <span>Protect from Magic</span>
         </label>
         <label class="toggle-box" for="protRangeToggle">
-          <input id="protRangeToggle" type="checkbox">
+          <input id="protRangeToggle" type="checkbox" checked>
           <span>Protect from Ranged</span>
         </label>
       </div>
@@ -577,7 +577,7 @@
         </div>
         <div>
           <h3 class="npc-title">Great Olm</h3>
-          <span class="pill">Scale: <strong id="oScaleOut">1</strong></span>
+          <span class="pill">Scale: <strong id="oScaleOut">23</strong></span>
         </div>
       </div>
 
@@ -600,7 +600,7 @@
 </div>
 
 <script>
-  const DEFAULTS = { h: 99, p: 1 };
+  const DEFAULTS = { h: 99, p: 23 };
   const RULES = {
     h: { min: 1, max: 99 },
     p: { min: 1, max: 100 }
@@ -886,8 +886,8 @@
     el("cmToggle").checked = false;
     el("sotdToggle").checked = false;
     el("dinhsToggle").checked = false;
-    el("protMageToggle").checked = false;
-    el("protRangeToggle").checked = false;
+    el("protMageToggle").checked = true;
+    el("protRangeToggle").checked = true;
     clearAutoDisableFx("sotdToggle");
     clearAutoDisableFx("dinhsToggle");
     el("dinhsNote").hidden = true;
