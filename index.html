@@ -214,7 +214,7 @@
     background: var(--subpanel);
     cursor: pointer;
     user-select: none;
-    height: 39px;
+    min-height: 39px;
   }
   .toggle-box input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; margin: 0; }
   .toggle-box span { font-size: 0.9rem; color: var(--text); font-weight: 500; }
@@ -264,6 +264,7 @@
     font-weight: 700;
     flex-shrink: 0;
   }
+  .shield-rows.unavailable strong { color: var(--muted); font-weight: 600; }
   @media (max-width: 640px) {
     .hits { grid-template-columns: minmax(0, 1fr); }
     .hits.single { max-width: none; }
@@ -284,6 +285,7 @@
     color: var(--danger);
     min-height: 1.2em;
   }
+  #dinhsNote { margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -291,7 +293,7 @@
   <header>
     <div>
       <h1>Chambers of Xeric Max Hit Calculator</h1>
-      <p class="sub">Floored max hit output for Skeletal Mystic, Lizardman Shaman, Deathly Ranger, and Deathly Mage, with automatic Rondache and Elysian Spirit Shield values. Updates live on any valid integer input.</p>
+      <p class="sub">Floored max hit output for Skeletal Mystic, Lizardman Shaman, Deathly Ranger, and Deathly Mage, with automatic Rondache and Elysian Spirit Shield values. Optional Dinh's Bulwark applies Block style's 20% PvM reduction before flooring. Updates live on any valid integer input.</p>
     </div>
     <button class="reset" id="resetBtn" type="button">Reset Defaults</button>
   </header>
@@ -316,9 +318,13 @@
         <input id="cmToggle" type="checkbox">
         <span>Challenge Mode (+50%)</span>
       </label>
-      <label class="toggle-box" for="sotdToggle">
+      <label class="toggle-box" for="sotdToggle" title="Staff of the Dead special: melee damage reduced by 50%. One-handed staff; cannot be used with Dinh's Bulwark.">
         <input id="sotdToggle" type="checkbox">
         <span>Staff of Dead Special (-50% Melee)</span>
+      </label>
+      <label class="toggle-box" for="dinhsToggle" title="Dinh's Bulwark on Block: incoming PvM damage reduced by 20% (×0.8) before flooring. Two-handed shield, so it cannot be used with Staff of the Dead, Rondache, or Elysian. 8-tick delay after switching. Does not work in PvP.">
+        <input id="dinhsToggle" type="checkbox">
+        <span>Dinh's Bulwark (Block, -20%)</span>
       </label>
       <label class="toggle-box" for="protMageToggle">
         <input id="protMageToggle" type="checkbox">
@@ -328,6 +334,9 @@
         <input id="protRangeToggle" type="checkbox">
         <span>Protect from Ranged</span>
       </label>
+    </div>
+    <div class="note" id="dinhsNote" hidden>
+      <strong>Dinh's Bulwark:</strong> Block style multiplies each attack's pre-floor hit by 0.8, then floors. It is two-handed, so Staff of the Dead is turned off and Rondache / Elysian outputs show —.
     </div>
     <div class="err-msg" id="sharedErr"></div>
   </div>
@@ -552,48 +561,69 @@
     return (0.7 * elyReduced + 0.3 * maxHit).toFixed(2);
   }
 
-  function setAttackOutputs(baseId, maxHit) {
+  function setAttackOutputs(baseId, maxHit, dinhs) {
     el(baseId).textContent = maxHit;
-    el(baseId.replace(/Out$/, "Rondache")).textContent = rondacheMaxHit(maxHit);
-    el(baseId.replace(/Out$/, "Ely")).textContent = elyReduceMaxHit(maxHit);
-    el(baseId.replace(/Out$/, "Avg")).textContent = averageElyMaxHit(maxHit);
+    const rondacheId = baseId.replace(/Out$/, "Rondache");
+    const elyId = baseId.replace(/Out$/, "Ely");
+    const avgId = baseId.replace(/Out$/, "Avg");
+    const shieldRows = el(rondacheId).closest(".shield-rows");
+    // Dinh's Bulwark is two-handed, so Rondache and Elysian cannot be worn with it.
+    if (dinhs) {
+      el(rondacheId).textContent = "—";
+      el(elyId).textContent = "—";
+      el(avgId).textContent = "—";
+      if (shieldRows) shieldRows.classList.add("unavailable");
+      return;
+    }
+    el(rondacheId).textContent = rondacheMaxHit(maxHit);
+    el(elyId).textContent = elyReduceMaxHit(maxHit);
+    el(avgId).textContent = averageElyMaxHit(maxHit);
+    if (shieldRows) shieldRows.classList.remove("unavailable");
+  }
+
+  function withDinhsLabel(base, dinhs) {
+    return dinhs ? `${base} · -20% Dinh's` : base;
   }
 
   function render() {
     const { h, p } = state;
     const cmPct = el("cmToggle").checked ? 50 : 0;
     const sotd = el("sotdToggle").checked;
+    const dinhs = el("dinhsToggle").checked;
     const protMage = el("protMageToggle").checked;
     const protRange = el("protRangeToggle").checked;
     const meleeMult = sotd ? 0.5 : 1;
     const mageMult = protMage ? 0.5 : 1;
+    // Dinh's Block style reduces incoming PvM damage by 20% at the pre-floor hit.
+    const dinhsMult = dinhs ? 0.8 : 1;
+    el("dinhsNote").hidden = !dinhs;
 
     const m = calcScaledStat(MYSTIC.v, h, p, cmPct);
     el("raidModOut").textContent = `${m.modifier.toFixed(2)}×`;
     el("mStatOut").textContent = m.stat;
-    setAttackOutputs("mMeleeOut", Math.floor(npcMaxHitRaw(m.stat, MYSTIC.bMelee) * meleeMult));
-    setAttackOutputs("mMagicOut", Math.floor(npcMaxHitRaw(m.stat, MYSTIC.bMagic) * mageMult));
-    el("mMeleeSub").textContent = sotd ? "Melee Strength +50 · -50% SotD" : "Melee Strength +50";
-    el("mMagicSub").textContent = protMage ? "Magic Strength +38 · -50% Prot Magic" : "Magic Strength +38";
+    setAttackOutputs("mMeleeOut", Math.floor(npcMaxHitRaw(m.stat, MYSTIC.bMelee) * meleeMult * dinhsMult), dinhs);
+    setAttackOutputs("mMagicOut", Math.floor(npcMaxHitRaw(m.stat, MYSTIC.bMagic) * mageMult * dinhsMult), dinhs);
+    el("mMeleeSub").textContent = withDinhsLabel(sotd ? "Melee Strength +50 · -50% SotD" : "Melee Strength +50", dinhs);
+    el("mMagicSub").textContent = withDinhsLabel(protMage ? "Magic Strength +38 · -50% Prot Magic" : "Magic Strength +38", dinhs);
 
     const s = calcScaledStat(SHAMAN.v, h, p, cmPct);
     const sMeleeBase = npcMaxHit(s.stat, SHAMAN.bMelee);
-    const sMeleeFinal = Math.floor(sMeleeBase * ((100 + SHAMAN.whipPct) / 100) * meleeMult);
+    const sMeleeFinal = Math.floor(sMeleeBase * ((100 + SHAMAN.whipPct) / 100) * meleeMult * dinhsMult);
     el("sStatOut").textContent = s.stat;
-    setAttackOutputs("sMeleeOut", sMeleeFinal);
-    setAttackOutputs("sRangedOut", protRange ? 0 : npcMaxHit(s.stat, SHAMAN.bRanged));
-    el("sMeleeSub").textContent = sotd ? "Melee Strength +52 · -50% SotD" : "Melee Strength +52";
-    el("sRangedSub").textContent = protRange ? "Ranged Strength +49 · Prot Ranged" : "Ranged Strength +49";
+    setAttackOutputs("sMeleeOut", sMeleeFinal, dinhs);
+    setAttackOutputs("sRangedOut", protRange ? 0 : Math.floor(npcMaxHitRaw(s.stat, SHAMAN.bRanged) * dinhsMult), dinhs);
+    el("sMeleeSub").textContent = withDinhsLabel(sotd ? "Melee Strength +52 · -50% SotD" : "Melee Strength +52", dinhs);
+    el("sRangedSub").textContent = withDinhsLabel(protRange ? "Ranged Strength +49 · Prot Ranged" : "Ranged Strength +49", dinhs);
 
     const r = calcScaledStat(RANGER.v, h, p, cmPct);
     el("rStatOut").textContent = r.stat;
-    setAttackOutputs("rRangedOut", Math.floor(npcMaxHitRaw(r.stat, RANGER.bRanged) * (protRange ? 0.5 : 1)));
-    el("rRangedSub").textContent = protRange ? "Ranged Strength +70 · -50% Prot Ranged" : "Ranged Strength +70";
+    setAttackOutputs("rRangedOut", Math.floor(npcMaxHitRaw(r.stat, RANGER.bRanged) * (protRange ? 0.5 : 1) * dinhsMult), dinhs);
+    el("rRangedSub").textContent = withDinhsLabel(protRange ? "Ranged Strength +70 · -50% Prot Ranged" : "Ranged Strength +70", dinhs);
 
     const d = calcScaledStat(MAGE.v, h, p, cmPct);
     el("dStatOut").textContent = d.stat;
-    setAttackOutputs("dMagicOut", Math.floor(npcMaxHitRaw(d.stat, MAGE.bMagic) * (protMage ? 0.5 : 1)));
-    el("dMagicSub").textContent = protMage ? "Magic Strength +0 · -50% Prot Magic" : "Magic Strength +0";
+    setAttackOutputs("dMagicOut", Math.floor(npcMaxHitRaw(d.stat, MAGE.bMagic) * (protMage ? 0.5 : 1) * dinhsMult), dinhs);
+    el("dMagicSub").textContent = withDinhsLabel(protMage ? "Magic Strength +0 · -50% Prot Magic" : "Magic Strength +0", dinhs);
   }
 
   // Monster tabs: show one monster card at a time
@@ -647,7 +677,17 @@
     render();
   });
 
-  ["sotdToggle", "protMageToggle", "protRangeToggle"].forEach((id) => {
+  el("sotdToggle").addEventListener("change", () => {
+    if (el("sotdToggle").checked) el("dinhsToggle").checked = false;
+    render();
+  });
+
+  el("dinhsToggle").addEventListener("change", () => {
+    if (el("dinhsToggle").checked) el("sotdToggle").checked = false;
+    render();
+  });
+
+  ["protMageToggle", "protRangeToggle"].forEach((id) => {
     el(id).addEventListener("change", () => render());
   });
 
@@ -659,8 +699,10 @@
     });
     el("cmToggle").checked = false;
     el("sotdToggle").checked = false;
+    el("dinhsToggle").checked = false;
     el("protMageToggle").checked = false;
     el("protRangeToggle").checked = false;
+    el("dinhsNote").hidden = true;
     el("sharedErr").textContent = "";
     render();
   });

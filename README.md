@@ -7,7 +7,9 @@ A standalone calculator for floored max hits on common scaled Chambers of Xeric 
 - Deathly Ranger
 - Deathly Mage
 
-Enter the highest party Hitpoints level and party size to apply raid scaling. Optional toggles cover Challenge Mode, Staff of the Dead Special, Protect from Magic, and Protect from Ranged.
+Enter the highest party Hitpoints level and party size to apply raid scaling. Optional toggles cover Challenge Mode, Staff of the Dead Special, Dinh's Bulwark, Protect from Magic, and Protect from Ranged.
+
+**Dinh's Bulwark** (Block style) reduces incoming PvM damage by 20%. For every monster and attack, the calculator multiplies the pre-floor hit by `0.8`, then floors. Protection prayers that already reduce damage stack multiplicatively with that `0.8`. Dinh's Bulwark is a two-handed shield, so the Staff of the Dead toggle is mutually exclusive with it, and Rondache / Elysian outputs show `—` while Dinh's is on. Justiciar is not modeled. The 8-tick delay after switching to Block is not simulated; the calculator shows the reduction after that delay.
 
 Each attack also shows automatic shield outputs from the floored max hit: **Rondache Max Hit** (`max(0, max hit − 2)`), **Ely Reduce Max Hit** (Elysian Spirit Shield proc: remaining damage is `floor(max hit × 0.75)` when the hit is greater than 0), and **Ely Avg Max Hit** (70% Elysian proc / 30% unreduced, shown to 2 decimal places).
 
