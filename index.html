@@ -27,15 +27,16 @@
     color: var(--text);
     line-height: 1.45;
   }
-  .wrap { max-width: 960px; margin: 0 auto; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
   header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    align-items: baseline;
+    align-items: flex-start;
     gap: 12px;
     margin-bottom: 18px;
   }
+  header > div { flex: 1 1 320px; min-width: 0; }
   h1 { margin: 0; font-size: 1.45rem; }
   .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
   button.reset {
@@ -46,6 +47,7 @@
     padding: 7px 13px;
     font-size: 0.86rem;
     cursor: pointer;
+    flex-shrink: 0;
   }
   button.reset:hover { border-color: var(--accent); color: var(--accent); }
   .card {
@@ -85,12 +87,18 @@
     gap: 14px;
     align-items: end;
   }
-  .toggle-row {
+  .toggle-groups {
     display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    flex-direction: column;
+    gap: 10px;
     margin-top: 12px;
   }
+  .toggle-row {
+    display: grid;
+    gap: 10px;
+  }
+  .toggle-row.modifiers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .toggle-row.prayers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tab-bar {
     display: flex;
     flex-wrap: wrap;
@@ -103,12 +111,13 @@
   }
   .tab-btn {
     flex: 1 1 0;
-    min-width: 120px;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 9px;
-    padding: 8px 12px;
+    padding: 8px 10px;
+    white-space: nowrap;
     border-radius: 8px;
     border: 1px solid transparent;
     background: transparent;
@@ -210,6 +219,7 @@
   input.invalid { border-color: var(--danger); }
   .toggle-box {
     display: flex;
+    flex-direction: row;
     align-items: center;
     gap: 10px;
     padding: 9px 12px;
@@ -220,8 +230,8 @@
     user-select: none;
     min-height: 39px;
   }
-  .toggle-box input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; margin: 0; }
-  .toggle-box span { font-size: 0.9rem; color: var(--text); font-weight: 500; }
+  .toggle-box input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; margin: 0; flex-shrink: 0; }
+  .toggle-box span { font-size: 0.9rem; color: var(--text); font-weight: 500; line-height: 1.25; }
   .hits {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -270,10 +280,17 @@
     flex-shrink: 0;
   }
   .shield-rows.unavailable strong { color: var(--muted); font-weight: 600; }
+  @media (max-width: 900px) {
+    .toggle-row.modifiers,
+    .toggle-row.prayers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   @media (max-width: 640px) {
     .hits { grid-template-columns: minmax(0, 1fr); }
     .hits.single, .hits.triple { max-width: none; }
     .hits.triple { grid-template-columns: minmax(0, 1fr); }
+    .toggle-row.modifiers,
+    .toggle-row.prayers { grid-template-columns: minmax(0, 1fr); }
+    .tab-btn { white-space: normal; }
   }
   .note {
     background: var(--subpanel);
@@ -319,27 +336,31 @@
         <input id="p" type="text" inputmode="numeric" value="1">
       </label>
     </div>
-    <div class="toggle-row">
-      <label class="toggle-box" for="cmToggle">
-        <input id="cmToggle" type="checkbox">
-        <span>Challenge Mode (+50%)</span>
-      </label>
-      <label class="toggle-box" for="sotdToggle" title="Staff of the Dead special: melee damage reduced by 50%. One-handed staff; cannot be used with Dinh's Bulwark.">
-        <input id="sotdToggle" type="checkbox">
-        <span>Staff of Dead Special (-50% Melee)</span>
-      </label>
-      <label class="toggle-box" for="dinhsToggle" title="Dinh's Bulwark on Block: incoming PvM damage reduced by 20% (×0.8) before flooring. Two-handed shield, so it cannot be used with Staff of the Dead, Rondache, or Elysian. 8-tick delay after switching. Does not work in PvP.">
-        <input id="dinhsToggle" type="checkbox">
-        <span>Dinh's Bulwark (Block, -20%)</span>
-      </label>
-      <label class="toggle-box" for="protMageToggle" title="Protect from Magic. On Great Olm this is the matching prayer for Magic autos: 25% penetration (×0.25) before flooring.">
-        <input id="protMageToggle" type="checkbox">
-        <span>Protect from Magic</span>
-      </label>
-      <label class="toggle-box" for="protRangeToggle" title="Protect from Ranged. On Great Olm this is the matching prayer for Ranged autos: 25% penetration (×0.25) before flooring.">
-        <input id="protRangeToggle" type="checkbox">
-        <span>Protect from Ranged</span>
-      </label>
+    <div class="toggle-groups">
+      <div class="toggle-row modifiers">
+        <label class="toggle-box" for="cmToggle">
+          <input id="cmToggle" type="checkbox">
+          <span>Challenge Mode (+50%)</span>
+        </label>
+        <label class="toggle-box" for="sotdToggle" title="Staff of the Dead special: melee damage reduced by 50%. One-handed staff; cannot be used with Dinh's Bulwark.">
+          <input id="sotdToggle" type="checkbox">
+          <span>Staff of Dead Special (-50% Melee)</span>
+        </label>
+        <label class="toggle-box" for="dinhsToggle" title="Dinh's Bulwark on Block: incoming PvM damage reduced by 20% (×0.8) before flooring. Two-handed shield, so it cannot be used with Staff of the Dead, Rondache, or Elysian. 8-tick delay after switching. Does not work in PvP.">
+          <input id="dinhsToggle" type="checkbox">
+          <span>Dinh's Bulwark (Block, -20%)</span>
+        </label>
+      </div>
+      <div class="toggle-row prayers">
+        <label class="toggle-box" for="protMageToggle">
+          <input id="protMageToggle" type="checkbox">
+          <span>Protect from Magic</span>
+        </label>
+        <label class="toggle-box" for="protRangeToggle">
+          <input id="protRangeToggle" type="checkbox">
+          <span>Protect from Ranged</span>
+        </label>
+      </div>
     </div>
     <div class="note" id="dinhsNote" hidden>
       <strong>Dinh's Bulwark:</strong> Block style multiplies each attack's pre-floor hit by 0.8, then floors. It is two-handed, so Staff of the Dead is turned off and Rondache / Elysian outputs show —.
@@ -523,48 +544,19 @@
         </div>
       </div>
 
-      <div class="toggle-row">
-        <label class="toggle-box" for="olmPrayToggle" title="Great Olm Magic and Ranged basic attacks deal the same damage. Enable the matching protection prayer to apply 25% prayer penetration (×0.25, 75% reduction) before flooring.">
-          <input id="olmPrayToggle" type="checkbox">
-          <span>Matching Protection Prayer (25% penetration)</span>
-        </label>
-      </div>
-
       <div class="hits triple">
         <div class="hit-box">
           <div class="hit-label">Normal Max Hit</div>
           <div class="hit-val olm" id="oNormalOut">-</div>
-          <div class="hit-sub" id="oNormalSub">Verified chart · Normal</div>
-          <div class="shield-rows">
-            <div class="shield-row"><span>Rondache Max Hit</span><strong id="oNormalRondache">-</strong></div>
-            <div class="shield-row"><span>Ely Reduce Max Hit</span><strong id="oNormalEly">-</strong></div>
-            <div class="shield-row"><span>Ely Avg Max Hit</span><strong id="oNormalAvg">-</strong></div>
-          </div>
         </div>
         <div class="hit-box">
           <div class="hit-label">Enrage Max Hit</div>
           <div class="hit-val melee" id="oEnrageOut">-</div>
-          <div class="hit-sub" id="oEnrageSub">Verified chart · Enrage</div>
-          <div class="shield-rows">
-            <div class="shield-row"><span>Rondache Max Hit</span><strong id="oEnrageRondache">-</strong></div>
-            <div class="shield-row"><span>Ely Reduce Max Hit</span><strong id="oEnrageEly">-</strong></div>
-            <div class="shield-row"><span>Ely Avg Max Hit</span><strong id="oEnrageAvg">-</strong></div>
-          </div>
         </div>
         <div class="hit-box">
           <div class="hit-label">Head Max Hit</div>
           <div class="hit-val magic" id="oHeadOut">-</div>
-          <div class="hit-sub" id="oHeadSub">Verified chart · Head</div>
-          <div class="shield-rows">
-            <div class="shield-row"><span>Rondache Max Hit</span><strong id="oHeadRondache">-</strong></div>
-            <div class="shield-row"><span>Ely Reduce Max Hit</span><strong id="oHeadEly">-</strong></div>
-            <div class="shield-row"><span>Ely Avg Max Hit</span><strong id="oHeadAvg">-</strong></div>
-          </div>
         </div>
-      </div>
-
-      <div class="note">
-        <strong>Details:</strong> Max hits come from the verified Great Olm chart for Scale 1–100. Scale uses Party Size. Highest Party HP, Challenge Mode, and Staff of the Dead do not change these chart values. Olm Magic and Ranged basic attacks deal the same damage. Matching Protection Prayer, Protect from Magic, or Protect from Ranged applies 25% prayer penetration (×0.25, 75% reduction) before flooring. Dinh's Bulwark still applies ×0.8 before flooring, and both multipliers stack before flooring.
       </div>
     </div>
   </div>
@@ -718,15 +710,10 @@
     el("dMagicSub").textContent = withDinhsLabel(protMage ? "Magic Strength +0 · -50% Prot Magic" : "Magic Strength +0", dinhs);
 
     const olm = OLM_MAX_HITS[p];
-    const olmPray = el("olmPrayToggle").checked || protMage || protRange;
-    const olmPrayMult = olmPray ? 0.25 : 1;
     el("oScaleOut").textContent = p;
-    setAttackOutputs("oNormalOut", Math.floor(olm[0] * olmPrayMult * dinhsMult), dinhs);
-    setAttackOutputs("oEnrageOut", Math.floor(olm[1] * olmPrayMult * dinhsMult), dinhs);
-    setAttackOutputs("oHeadOut", Math.floor(olm[2] * olmPrayMult * dinhsMult), dinhs);
-    el("oNormalSub").textContent = withDinhsLabel(olmPray ? "Verified chart · Normal · -75% Prot Prayer" : "Verified chart · Normal", dinhs);
-    el("oEnrageSub").textContent = withDinhsLabel(olmPray ? "Verified chart · Enrage · -75% Prot Prayer" : "Verified chart · Enrage", dinhs);
-    el("oHeadSub").textContent = withDinhsLabel(olmPray ? "Verified chart · Head · -75% Prot Prayer" : "Verified chart · Head", dinhs);
+    el("oNormalOut").textContent = olm[0];
+    el("oEnrageOut").textContent = olm[1];
+    el("oHeadOut").textContent = olm[2];
   }
 
   // Monster tabs: show one monster card at a time
@@ -790,7 +777,7 @@
     render();
   });
 
-  ["protMageToggle", "protRangeToggle", "olmPrayToggle"].forEach((id) => {
+  ["protMageToggle", "protRangeToggle"].forEach((id) => {
     el(id).addEventListener("change", () => render());
   });
 
@@ -805,7 +792,6 @@
     el("dinhsToggle").checked = false;
     el("protMageToggle").checked = false;
     el("protRangeToggle").checked = false;
-    el("olmPrayToggle").checked = false;
     el("dinhsNote").hidden = true;
     el("sharedErr").textContent = "";
     render();
